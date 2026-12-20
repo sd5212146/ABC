@@ -11,7 +11,9 @@
 
 </div>
 
----
+<a name="chinese"></a>
+
+<p align="center"><b>中文</b> | <a href="#english">English</a></p>---
 
 ## 词库
 
@@ -70,3 +72,68 @@ words/
 - ⚠️ 对外分发本程序或修改版 / 衍生作品时，**必须同样以 GPL-3.0 开源**，保留版权与许可声明，并说明改动
 - ❌ 不允许闭源分发
 - 按“现状”提供，不附带任何担保
+
+---
+
+<a name="english"></a>
+
+# 🇬🇧 English
+
+<p align="center"><a href="#chinese">中文</a> | <b>English</b></p>
+
+## Word Banks
+
+| Level | Words |
+| --- | ---: |
+| Primary `primary` | 478 |
+| Junior `junior` | 1541 |
+| Senior `senior` | 3504 |
+| College `college` | 4369 |
+| **Total** | **9892** |
+
+Every entry includes: **word · phonetic · word root (morphology) · Chinese meaning · example sentence**.
+
+## Features
+
+- **Study**: advance new words by your daily goal, with "Continue last session"
+- **Review yesterday**: revisit the words you learned yesterday
+- **Mistake drills**: automatically collects words you answered wrong; filter and re-learn them
+- **Mixed test**: random quiz with configurable question count & range, scored with a learning evaluation
+- **Dictionary / word bank browser**: browse all words by level, with lookup history
+- **Pronunciation**: prefers the Web Speech API (speed adjustable); falls back to online TTS where unsupported
+- **Settings**: default word bank, daily goal, step cooldown, quiz size, quiz range, auto-pronounce / show phonetics / show roots / forced review / random order
+- **Local-first data**: progress, mistakes and settings live in browser `localStorage` and can be wiped in one click
+
+## Quick Start
+
+> Don't want to clone? Grab the packaged zip from [Releases](https://github.com/sd5212146/ABC/releases) and open it directly.
+
+1. Double-click `word.html` to open it in a browser (fully static — no server, no build)
+2. Choose a word bank → set your daily goal → start studying
+
+## Project Structure
+
+```
+word.html        single-page entry (Learn / Dictionary / Settings tabs)
+css/style.css    styles
+js/app.js        all logic (state / study flow / quizzes / dictionary / settings, currently v0.8.63)
+words/
+├── primary.js   primary school word bank
+├── junior.js    junior high word bank
+├── senior.js    senior high word bank
+└── college.js   college word bank
+```
+
+## Notes
+
+- Progress is stored in the current browser's `localStorage` (switching browsers / clearing cache loses it; can be cleared in Settings)
+- The online TTS fallback needs network access to the speech endpoint; offline, the system voice (Web Speech API) is used
+
+## License
+
+Released under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE) for the full text.
+
+- ✅ Free to use, modify and distribute (including commercial use)
+- ⚠️ Any redistribution of this program or a modified / derived version **must stay open-source under GPL-3.0**, keep the copyright and license notices, and state your changes
+- ❌ Closed-source distribution is not allowed
+- Provided "as is", without any warranty
