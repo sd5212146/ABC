@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词通 - by Miller Hua</title>
+    <meta name="author" content="Miller Hua / SD5212146">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-title">📚 单词通</div>
+            <div class="version-info"></div>
+        </div>
+
+        <!-- 导航标签 -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="learn">📖 学习</div>
+            <div class="nav-tab" data-tab="dictionary">🔍 字典</div>
+            <div class="nav-tab" data-tab="settings">⚙️ 设置</div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 学习标签页 -->
+            <div id="learn" class="tab-content active">
+                <!-- 首页选择界面 -->
+                <div id="phase-chooser" class="learn-phase">
+                    <div class="chooser-card">
+                        <h2 style="margin-bottom: 15px; color: #333;">欢迎回来！</h2>
+                        <p style="color: #666; margin-bottom: 20px; font-size: 1.05em;">今天要做什么呢？</p>
+                        <div class="btn-group" style="flex-direction: column; gap: 12px;">
+                            <button id="continueBtn" onclick="continueLearning()" style="width: 100%; padding: 14px; font-size: 1.15em; display: none; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4); transition: all 0.3s ease; animation: pulse 2s infinite;">▶️ 继续上次学习</button>
+                            <button onclick="prepareLearnMode()" style="width: 100%; padding: 14px; font-size: 1.15em; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); transition: all 0.3s ease;">📖 开始学习</button>
+                            <button onclick="prepareReviewMode()" style="width: 100%; padding: 14px; font-size: 1.15em; background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4); transition: all 0.3s ease;">🔄 复习昨日</button>
+                            <button onclick="switchTab('errors')" style="width: 100%; padding: 14px; font-size: 1.15em; background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4); transition: all 0.3s ease;">📕 错词复习</button>
+                            <button onclick="startMixedTest()" style="width: 100%; padding: 14px; font-size: 1.15em; background: linear-gradient(135deg, #fb923c 0%, #f97316 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4); transition: all 0.3s ease;">📝 综合测试</button>
+                        </div>
+                        <p style="color: #999; margin-top: 15px; font-size: 0.88em;">当前词库: <span id="currentLevelName">小学</span> | 每日目标: <span id="currentDailyCount">10</span>个</p>
+                        <p id="chromeHint" style="color: #e67e22; margin-top: 8px; font-size: 0.82em; display: none;">💡 建议使用 Chrome 浏览器以获得最佳体验</p>
+                    </div>
+                </div>
+
+                <!-- 单词预览界面 -->
+                <div id="phase-preview" class="learn-phase" style="display:none;">
+                    <div class="phase-header">
+                        <span class="phase-title" id="previewTitle">📖 今日学习单词</span>
+                        <span class="phase-progress" id="previewCount">共10个</span>
+                    </div>
+                    <div class="preview-grid" id="previewGrid">
+                        <!-- 单词预览卡片将通过JavaScript动态生成 -->
+                    </div>
+                    <div class="btn-group" style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="confirmStartLearning()" style="padding: 12px 30px; font-size: 1.1em;">✅ 确认开始学习</button>
+                        <button class="btn btn-success" id="loadNewWordsBtn" onclick="loadNewWords()" style="padding: 12px 30px; font-size: 1.1em;">🔄 学习新单词</button>
+                    </div>
+                </div>
+
+                <!-- 阶段1: 跟读学习 -->
+                <div id="phase-read" class="learn-phase" style="display:none;">
+                    <div class="phase-header">
+                        <span class="phase-title">📖 跟读学习</span>
+                        <span class="phase-progress" id="readProgress">1/10</span>
+                    </div>
+                    <div class="word-card">
+                        <div class="word-row">
+                            <span class="word" id="currentWord">Hello</span>
+                        </div>
+                        <div class="word-row" style="flex-direction: row; gap: 12px;">
+                            <span class="phonetic" id="phonetic">/həˈloʊ/</span>
+                            <span class="root-word" id="rootWord">词根: hel- (问候)</span>
+                        </div>
+                        <div class="word-row">
+                            <span class="meaning" id="meaning">你好</span>
+                        </div>
+                        <div class="example" id="example" onclick="speakExampleText('example')" title="点击朗读例句">例句: Hello, how are you?</div>
+                        
+                        <div class="read-counter">
+                            跟读次数: <span id="readCount">0</span>/5
+                        </div>
+
+                        <div class="btn-group" style="flex-direction: column; gap: 10px;">
+                            <button class="btn btn-primary" id="speakBtn" onclick="speakAndCount()" style="width: 100%; padding: 15px; font-size: 1.1em;">🔊 跟读</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 阶段2: 英文识别中文 -->
+                <div id="phase-en2cn" class="learn-phase" style="display:none;">
+                    <div class="phase-header">
+                        <span class="phase-title">🎯 英文识别中文</span>
+                        <span class="phase-progress" id="en2cnProgress">1/10</span>
+                    </div>
+                    <div class="quiz-card">
+                        <div class="quiz-word" id="quizEnWord">Hello</div>
+                        <div class="quiz-phonetic" id="quizEnPhonetic">/həˈloʊ/</div>
+                        <div class="quiz-options" id="en2cnOptions"></div>
+                        <div class="quiz-feedback" id="en2cnFeedback"></div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="speakEnWord()">🔊 发音</button>
+                        <button class="btn btn-warning" onclick="nextEn2Cn()">➡️ 下一个</button>
+                    </div>
+                </div>
+
+                <!-- 阶段3: 中文识别英文 -->
+                <div id="phase-cn2en" class="learn-phase" style="display:none;">
+                    <div class="phase-header">
+                        <span class="phase-title">🎯 中文识别英文</span>
+                        <span class="phase-progress" id="cn2enProgress">1/10</span>
+                    </div>
+                    <div class="quiz-card">
+                        <div class="quiz-meaning" id="quizCnMeaning">你好</div>
+                        <div class="quiz-options" id="cn2enOptions"></div>
+                        <div class="quiz-feedback" id="cn2enFeedback"></div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-warning" onclick="nextCn2En()">➡️ 下一个</button>
+                    </div>
+                </div>
+
+                <!-- 阶段4: 拼写测试 -->
+                <div id="phase-spell" class="learn-phase" style="display:none;">
+                    <div class="phase-header">
+                        <span class="phase-title">✍️ 拼写测试</span>
+                        <span class="phase-progress" id="spellProgress">1/10</span>
+                    </div>
+                    <div class="quiz-card">
+                        <div class="spell-meaning" id="spellMeaning">你好</div>
+                        <button class="btn btn-primary" onclick="speakSpellWord()">🔊 听发音</button>
+                        <input type="text" id="spellInput" class="spell-input" placeholder="输入英文单词" onkeypress="handleSpellKeypress(event)">
+                        <div class="spell-feedback" id="spellFeedback"></div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="spellCheckBtn" onclick="checkSpelling()">✓ 确认</button>
+                        <button class="btn btn-warning" id="spellNextBtn" onclick="nextSpell()" disabled>➡️ 下一个</button>
+                    </div>
+                </div>
+
+                <!-- 阶段5: 评估结果 -->
+                <div id="phase-result" class="learn-phase" style="display:none;">
+                    <div class="result-card">
+                        <h3>📊 学习评估</h3>
+                        <div class="result-score">
+                            <div class="score-circle" id="totalScore">85</div>
+                            <div class="score-label">总分</div>
+                        </div>
+                        <div class="result-details">
+                            <div class="result-item">
+                                <span class="result-label">跟读正确率:</span>
+                                <span class="result-value" id="readAccuracy">90%</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">英译中正确率:</span>
+                                <span class="result-value" id="en2cnAccuracy">80%</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">中译英正确率:</span>
+                                <span class="result-value" id="cn2enAccuracy">85%</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">拼写正确率:</span>
+                                <span class="result-value" id="spellAccuracy">85%</span>
+                            </div>
+                        </div>
+                        <div class="result-message" id="resultMessage">继续加油！</div>
+                        <div id="errorWordsSection" style="display:none; margin-top: 20px; text-align: left;">
+                            <h4 style="color: #e74c3c; margin-bottom: 12px;">📝 错误单词列表</h4>
+                            <ul id="errorWordsList" style="list-style: none; padding: 0; margin: 0;"></ul>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="startNewRound()">🔄 开始新一轮</button>
+                            <button class="btn btn-danger" id="relearnBtn" onclick="relearnErrors()" style="display:none;">📖 重学错误</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 听写测试界面 -->
+                <div id="phase-dictation" class="learn-phase" style="display:none;">
+                    <div class="phase-header">
+                        <span class="phase-title">🎧 听写测试</span>
+                        <span class="phase-progress" id="dictationProgress">1/10</span>
+                    </div>
+                    <div class="quiz-card">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <button class="btn btn-primary" onclick="speakDictationWord()" style="padding: 15px 30px; font-size: 1.2em;">🔊 播放发音</button>
+                        </div>
+                        <input type="text" id="dictationInput" class="spell-input" placeholder="输入英文单词" onkeypress="handleDictationKeypress(event)">
+                        <div class="spell-feedback" id="dictationFeedback"></div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="dictationCheckBtn" onclick="checkDictation()">✓ 确认</button>
+                        <button class="btn btn-warning" id="dictationNextBtn" onclick="nextDictation()" disabled>➡️ 下一个</button>
+                    </div>
+                </div>
+
+                <!-- 英译中测试界面 -->
+                <div id="phase-en-quiz" class="learn-phase" style="display:none;">
+                    <div class="phase-header">
+                        <span class="phase-title">🎯 英译中测试</span>
+                        <span class="phase-progress" id="enQuizProgress">1/10</span>
+                    </div>
+                    <div class="quiz-card">
+                        <div class="quiz-word" id="enQuizWord">Hello</div>
+                        <div class="quiz-phonetic" id="enQuizPhonetic">/həˈloʊ/</div>
+                        <div class="quiz-options" id="enQuizOptions"></div>
+                        <div class="quiz-feedback" id="enQuizFeedback"></div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="speakEnQuizWord()">🔊 发音</button>
+                        <button class="btn btn-warning" onclick="nextEnQuiz()">➡️ 下一个</button>
+                    </div>
+                </div>
+
+                <!-- 测试结果界面 -->
+                <div id="phase-test-result" class="learn-phase" style="display:none;">
+                    <div class="result-card">
+                        <h3>📊 测试结果</h3>
+                        <div class="result-score">
+                            <div class="score-circle" id="testScore">85</div>
+                            <div class="score-label">总分</div>
+                        </div>
+                        <div class="result-details">
+                            <div class="result-item">
+                                <span class="result-label">听写正确率:</span>
+                                <span class="result-value" id="dictationAccuracy">80%</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">英译中正确率:</span>
+                                <span class="result-value" id="quizAccuracy">90%</span>
+                            </div>
+                        </div>
+                        <div class="result-message" id="testMessage">继续加油！</div>
+                        
+                        <!-- 听写测试详情 -->
+                        <div id="dictationDetailSection" style="display:none; margin-top: 20px; text-align: left;">
+                            <h4 style="color: #333; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #6366f1;">🎧 听写测试详情</h4>
+                            <ul id="dictationDetailList" style="list-style: none; padding: 0; margin: 0;"></ul>
+                        </div>
+                        
+                        <!-- 英译中测试详情 -->
+                        <div id="enQuizDetailSection" style="display:none; margin-top: 20px; text-align: left;">
+                            <h4 style="color: #333; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #6366f1;">🎯 英译中测试详情</h4>
+                            <ul id="enQuizDetailList" style="list-style: none; padding: 0; margin: 0;"></ul>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="backToHome()">🏠 返回首页</button>
+                            <button class="btn btn-warning" id="retryTestBtn" onclick="retryTest()">🔄 再次测试</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>今日学习进度</h3>
+                        <button class="btn-back-home" id="backHomeBtn" onclick="backToHome()" title="返回主页" style="display: none;">🏠</button>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <div class="stat-item">
+                            <div class="stat-number" id="learnedCount">0</div>
+                            <div class="stat-label">已学习</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="remainingCount">10</div>
+                            <div class="stat-label">剩余</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="accuracyRate">0%</div>
+                            <div class="stat-label">正确率</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 复习标签页 -->
+            <div id="review" class="tab-content">
+                <div style="margin-bottom: 15px;">
+                    <button class="btn btn-warning" onclick="switchTab('learn')">⬅️ 返回首页</button>
+                </div>
+                <div class="word-card">
+                    <div class="word" id="reviewWord">Example</div>
+                    <div class="phonetic" id="reviewPhonetic">/ɪɡˈzæmpəl/</div>
+                    <div class="root-word" id="reviewRoot">词根: ex- (出) + amp- (拿) + -le (名词后缀)</div>
+                    <div class="meaning" id="reviewMeaning">例子</div>
+                    <div class="example" id="reviewExample" onclick="speakExampleText('reviewExample')" title="点击朗读例句">例句: Can you give me an example?</div>
+                    
+                    <div class="pronunciation-controls">
+                        <button class="btn btn-primary" onclick="speakReviewWord()">🔊 发音</button>
+                        <div class="speed-control">
+                            <label>语速:</label>
+                            <input type="range" id="reviewSpeedRange" min="0.5" max="2" step="0.1" value="1">
+                            <span class="speed-value" id="reviewSpeedValue">1.0x</span>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="reviewCorrect()">✅ 掌握</button>
+                        <button class="btn btn-danger" onclick="reviewWrong()">❌ 未掌握</button>
+                        <button class="btn btn-warning" onclick="nextReviewWord()">➡️ 下一个</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 错词复习标签页 -->
+            <div id="errors" class="tab-content">
+                <div class="settings-panel">
+                    <div class="setting-item" style="margin-bottom: 12px;">
+                        <label>错词筛选</label>
+                        <select id="errorFilter" onchange="updateErrorList()">
+                            <option value="all">全部错词</option>
+                            <option value="unrestudied">未重学</option>
+                            <option value="restudied">已重学</option>
+                            <option value="today">今日错词</option>
+                            <option value="week">本周错词</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>重学操作</label>
+                        <div class="btn-group-inline">
+                            <button class="btn btn-primary" onclick="startRestudyAll()">全部</button>
+                            <button class="btn btn-primary" onclick="showRestudyModal()">部分</button>
+                            <button class="btn btn-primary" onclick="exportErrors()">导出</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="error-stats" id="errorStats"></div>
+
+                <ul class="error-list" id="errorList">
+                    <!-- 错词列表将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+
+            <!-- 字典标签页 -->
+            <div id="dictionary" class="tab-content">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <select id="dictMode" class="setting-select" onchange="switchDictMode(this.value)" style="width: 110px; flex-shrink: 0;">
+                        <option value="en2cn">EN->CN</option>
+                        <option value="cn2en">CN->EN</option>
+                    </select>
+                    <div class="dict-input-wrapper" style="flex: 1;">
+                        <input type="text" id="dictInput" placeholder="输入英文单词搜索..." oninput="showDictPreview()" onkeypress="if(event.key==='Enter')lookupWord()" onfocus="showDictPreview()">
+                        <div class="dict-preview" id="dictPreview"></div>
+                    </div>
+                    <button class="btn-primary" onclick="lookupWord()" style="padding: 0; width: 36px; height: 36px; min-width: 36px; min-height: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; border: none; border-radius: 10px; cursor: pointer; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff;">🔍</button>
+                </div>
+                
+                <div class="dict-result" id="dictResult" style="margin-top: 15px;">
+                    <div class="dict-placeholder">输入单词开始搜索</div>
+                </div>
+            </div>
+
+            <!-- 词库标签页 -->
+            <div id="wordbank" class="tab-content">
+                <div style="margin-bottom: 15px;">
+                    <button class="btn btn-warning" onclick="switchTab('learn')">⬅️ 返回首页</button>
+                </div>
+                <h3 style="margin-bottom: 15px;">📚 词库浏览</h3>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                    <select id="wordbankLevel" class="setting-select" onchange="loadWordBank()" style="flex: 1; min-width: 120px;">
+                        <option value="primary">小学</option>
+                        <option value="junior">初中</option>
+                        <option value="senior">高中</option>
+                        <option value="college">大学</option>
+                    </select>
+                    <input type="text" id="wordbankSearch" placeholder="搜索单词..." oninput="searchWordBank()" style="flex: 2; min-width: 200px;">
+                </div>
+                <div class="wordbank-stats" id="wordbankStats"></div>
+                <div class="wordbank-grid" id="wordbankGrid">
+                    <!-- 词库网格将通过JavaScript动态生成 -->
+                </div>
+            </div>
+
+            <!-- 设置标签页 -->
+            <div id="settings" class="tab-content">
+                <h3 style="margin-bottom: 15px;">⚙️ 设置</h3>
+                <div class="settings-container">
+                    <!-- 学习设置 -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="settings-icon">📚</span>
+                            <span class="settings-title">学习设置</span>
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="setting-group">
+                                <label class="setting-label">默认词库</label>
+                                <select id="defaultLevel" class="setting-select">
+                                    <option value="primary">小学</option>
+                                    <option value="junior">初中</option>
+                                    <option value="senior">高中</option>
+                                    <option value="college">大学</option>
+                                </select>
+                            </div>
+                            <div class="setting-group">
+                                <label class="setting-label">每日学习目标</label>
+                                <div class="setting-input-group">
+                                    <input type="number" id="dailyGoal" class="setting-input" min="5" max="100" value="10">
+                                    <span class="setting-unit">个单词</span>
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <label class="setting-label">步骤冷却时间</label>
+                                <div class="setting-input-group">
+                                    <input type="number" id="stepCooldown" class="setting-input" min="0" max="10" value="1">
+                                    <span class="setting-unit">秒</span>
+                                </div>
+                                <div class="setting-hint">每个步骤之间的等待时间，防止误操作</div>
+                            </div>
+                            <div class="setting-group">
+                                <label class="setting-label">测试题目数量</label>
+                                <div class="setting-input-group">
+                                    <input type="number" id="testCount" class="setting-input" min="5" max="50" value="10">
+                                    <span class="setting-unit">个</span>
+                                </div>
+                                <div class="setting-hint">听写测试和英译中测试的题目数量</div>
+                            </div>
+                            <div class="setting-group">
+                                <label class="setting-label">测试范围</label>
+                                <select id="testScope" class="setting-select">
+                                    <option value="lastSession">上一次学习内容</option>
+                                    <option value="allLearned">全部学习内容</option>
+                                </select>
+                                <div class="setting-hint">上一次：最近学习的单词 | 全部：从已学单词中随机选取</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 发音设置 -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="settings-icon">🔊</span>
+                            <span class="settings-title">发音设置</span>
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="setting-toggle">
+                                <span class="toggle-label">自动播放发音</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="autoPlay" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-group">
+                                <label class="setting-label">语速</label>
+                                <div class="speed-slider-container">
+                                    <input type="range" id="speechRate" class="speed-slider" min="0.5" max="2" step="0.1" value="0.7">
+                                    <div class="speed-labels">
+                                        <span>慢速</span>
+                                        <span class="speed-value" id="speedDisplay">0.7x</span>
+                                        <span>快速</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 显示设置 -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="settings-icon">🎨</span>
+                            <span class="settings-title">显示设置</span>
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="setting-toggle">
+                                <span class="toggle-label">显示音标</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="showPhonetic" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-toggle">
+                                <span class="toggle-label">显示词根</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="showRoot" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 学习模式设置 -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="settings-icon">📝</span>
+                            <span class="settings-title">学习模式</span>
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="setting-group">
+                                <div class="setting-toggle">
+                                    <span class="toggle-label">强制复习</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="forceReview" checked onchange="toggleForceReviewCount()">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div id="forceReviewCountGroup" class="setting-group" style="margin-top: 10px; padding-left: 10px;">
+                                    <label class="setting-label">复习单词数量</label>
+                                    <div class="setting-input-group">
+                                        <input type="number" id="forceReviewCount" class="setting-input" min="1" max="50" value="10">
+                                        <span class="setting-unit">个</span>
+                                    </div>
+                                    <div class="setting-hint">每次学习前需要先复习的单词数量</div>
+                                </div>
+                            </div>
+                            <div class="setting-toggle">
+                                <span class="toggle-label">随机顺序</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="randomOrder">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-toggle">
+                                <span class="toggle-label">独立词库学习</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="independentStudy">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 数据管理 -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="settings-icon">💾</span>
+                            <span class="settings-title">数据管理</span>
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="setting-group">
+                                <label class="setting-label">学习进度</label>
+                                <div id="progressDisplay" style="margin-bottom: 10px; font-weight: 500;">小学: 0 / 0 个单词</div>
+                                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                    <input type="number" id="manualProgress" class="setting-input" placeholder="输入进度" style="flex: 1; min-width: 100px;">
+                                    <span id="progressTotal" style="color: #666;">0</span>
+                                    <button class="btn btn-primary" onclick="restoreProgress()">恢复进度</button>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button onclick="clearErrors()" style="flex: 1; min-width: 0; white-space: nowrap; padding: 10px 8px; font-size: 14px; font-weight: 500; border: 2px solid #ff758c; border-radius: 10px; background: white; color: #ff758c; cursor: pointer;">🗑️ 清空错词</button>
+                                <button onclick="clearAllProgress()" style="flex: 1; min-width: 0; white-space: nowrap; padding: 10px 8px; font-size: 14px; font-weight: 500; border: 2px solid #ff758c; border-radius: 10px; background: white; color: #ff758c; cursor: pointer;">🗑️ 清空数据</button>
+                                <button onclick="exportVocab()" style="flex: 1; min-width: 0; white-space: nowrap; padding: 10px 8px; font-size: 14px; font-weight: 500; border: 2px solid #4facfe; border-radius: 10px; background: white; color: #4facfe; cursor: pointer;">📋 导出词汇</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 调试设置 -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="settings-icon">🐛</span>
+                            <span class="settings-title">调试设置</span>
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="setting-toggle">
+                                <span class="toggle-label">调试模式</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="debugMode">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <button class="btn btn-warning" id="debugTrigger" onclick="toggleSpeechDebug()" style="display:none; margin-top: 10px;">🔍 语音调试</button>
+                        </div>
+                    </div>
+
+                    <!-- 保存提示 -->
+                    <div class="settings-save">
+                        <div class="save-success" id="saveSettingsMsg" style="display: none;">
+                            <span>✅</span> 设置已保存！
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 复习提醒弹窗 -->
+    <div id="reviewModal" class="review-modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-title">📅 复习提醒</div>
+            <div class="modal-text">
+                <p>你已经很久没有复习了！</p>
+                <p>建议先复习昨日学习的单词，再开始新的学习。</p>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="startReviewMode(); closeReviewModal();">🔄 开始复习</button>
+                <button class="btn btn-warning" onclick="closeReviewModal()">⏭️ 跳过复习</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 语音调试面板 -->
+    <div id="speechDebugPanel" style="display:none;position:fixed;bottom:0;left:0;right:0;max-height:50vh;overflow-y:auto;background:#1a1a2e;color:#0f0;font-family:monospace;font-size:12px;padding:10px;z-index:100000;border-top:2px solid #0f0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="color:#0f0;font-size:14px;font-weight:bold;">🔍 Speech Debug</span>
+            <div style="display:flex;gap:6px;">
+                <button onclick="document.getElementById('debugLog').innerHTML=''" style="background:#a33;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;">清空</button>
+                <button onclick="document.getElementById('speechDebugPanel').style.display='none'" style="background:#333;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;">关闭</button>
+            </div>
+        </div>
+        <!-- 测试按钮组 -->
+        <div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;">
+            <button onclick="testSpeech('direct')" style="background:#0f0;color:#000;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-family:monospace;">1.直接speak</button>
+            <button onclick="testSpeech('cancel_then_speak')" style="background:#ff0;color:#000;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-family:monospace;">2.cancel+speak</button>
+            <button onclick="testSpeech('with_voice')" style="background:#0ff;color:#000;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-family:monospace;">3.指定voice</button>
+            <button onclick="testSpeech('delayed')" style="background:#f0f;color:#000;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-family:monospace;">4.延迟200ms</button>
+            <button onclick="testSpeech('force_resume')" style="background:#fa0;color:#000;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-family:monospace;">5.resume+speak</button>
+            <button onclick="initSpeechDebug()" style="background:#666;color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-family:monospace;">刷新状态</button>
+        </div>
+        <div id="debugLog" style="white-space:pre-wrap;word-break:break-all;"></div>
+    </div>
+
+    <script src="words/primary.js"></script>
+    <script src="words/junior.js"></script>
+    <script src="words/senior.js"></script>
+    <script src="words/college.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
